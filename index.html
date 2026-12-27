@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Maintenance Road - TBP</title>
+<meta name="claude:search" content="Formulir laporan harian perbaikan jalan tambang: isi unit, pekerjaan, dan foto sebelum serta sesudah, lalu hasilnya menjadi gambar laporan untuk disimpan dan dibagikan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14202e;--line:#c3ccd8;--navy:#1f3864;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10161f;--card:#1a2330;--ink:#e8edf3;--line:#3a4759;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10161f;--card:#1a2330;--ink:#e8edf3;--line:#3a4759;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:12px}header{background:var(--navy);color:#fff;padding:14px;text-align:center;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px}header img{height:44px;margin:0}
+section,.row{background:var(--card);border:1px solid var(--line);padding:12px;margin-top:12px}h2{margin:0;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+label{display:block;font-size:13px}input,select,textarea{width:100%;margin-top:3px;padding:9px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
+button{padding:11px 14px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:#fff;font:inherit;cursor:pointer;margin-top:8px}
+button.s{background:none;color:var(--ink);border-color:var(--line)}img{max-width:100%;display:block;margin-top:8px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><img id="h1" alt="TBP"><span>Laporan Harian Perbaikan Jalan Tambang</span><img id="h2" alt="TG"></header>
+<section class="g">
+<label>Tanggal<input type="date" id="tgl"></label>
+<label>Shift<select id="shift"><option>Shift A (Siang)</option><option>Shift B (Malam)</option></select></label>
+<label>Lokasi<input id="lok" list="ll"><datalist id="ll"><option>Jikotamo<option>Senggigi<option>Losari</datalist></label>
+<label>Nama pengawas / foreman<input id="nama"></label>
+</section>
+<section><h2>1. Unit alat berat & material</h2><div id="u"></div><button class="s" id="au">Tambah unit</button></section>
+<section><h2>2. Detail pekerjaan & catatan</h2><div id="k"></div><button class="s" id="ak">Tambah pekerjaan</button></section>
+<section><h2>3. Foto lapangan</h2><div class="g">
+<label>Sebelum perbaikan<input type="file" accept="image/*" id="f0"></label>
+<label>Hasil perbaikan<input type="file" accept="image/*" id="f1"></label></div></section>
+<button id="buat">Buat gambar laporan</button> <button class="s" id="baru">Kosongkan isian</button>
+<p id="msg" role="status"></p>
+<div id="out" hidden><button id="simpan">Simpan gambar</button> <button id="bagi">Bagikan ke grup</button><img id="hasil" alt="Gambar laporan"></div>
+</main>
+<script>
+const LOGO1='data:image/png;base64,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',LOGO2='data:image/png;base64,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';
+const $=i=>document.getElementById(i);$('h1').src=LOGO1;$('h2').src=LOGO2;
+const U=["Kode unit / alat","Jenis unit","Jam kerja (HM)","Operator / driver","Keterangan tugas"],
+K=["Jenis pekerjaan","Target","Hasil / progress","Masalah / kendala","Keterangan"];
+function row(box,cols,val=[]){const d=document.createElement('div');d.className='row g';
+cols.forEach((c,i)=>{const l=document.createElement('label');l.textContent=c;const e=document.createElement('input');e.value=val[i]||'';l.append(e);d.append(l)});
+const b=document.createElement('button');b.className='s';b.textContent='Hapus baris';b.onclick=()=>{d.remove();save()};d.append(b);$(box).append(d)}
+const rows=b=>[...$(b).children].map(d=>[...d.querySelectorAll('input')].map(e=>e.value.trim()));
+const ids=['tgl','shift','lok','nama'],KEY='mr-draft';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({h:ids.map(i=>$(i).value),u:rows('u'),k:rows('k')}))}catch(e){}}
+let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(d)ids.forEach((i,n)=>$(i).value=d.h[n]);
+if(!$('tgl').value){const n=new Date();$('tgl').value=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+(d&&d.u.length?d.u:[[]]).forEach(v=>row('u',U,v));(d&&d.k.length?d.k:[[]]).forEach(v=>row('k',K,v));
+document.addEventListener('input',save);
+$('au').onclick=()=>row('u',U);$('ak').onclick=()=>row('k',K);
+$('baru').onclick=()=>{if($('baru').textContent!=='Tekan lagi untuk mengosongkan'){$('baru').textContent='Tekan lagi untuk mengosongkan';return}try{localStorage.removeItem(KEY)}catch(e){}
+['lok','nama','f0','f1'].forEach(i=>$(i).value='');photos=[null,null];$('u').innerHTML=$('k').innerHTML='';row('u',U);row('k',K);$('out').hidden=true;$('baru').textContent='Kosongkan isian'};
+const load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+let photos=[null,null];
+[0,1].forEach(n=>$('f'+n).onchange=e=>{const f=e.target.files[0];photos[n]=null;if(!f)return;const r=new FileReader();
+r.onload=async()=>{try{photos[n]=await load(r.result)}catch(x){$('msg').textContent='Foto tidak bisa dibaca. Pilih format JPG atau PNG.'}};r.readAsDataURL(f)});
+const W=1400,N='#1f3864';let c,x;
+function wrap(t,w){const out=[];let l='';for(let s of String(t).split(/\s+/)){const q=l?l+' '+s:s;if(x.measureText(q).width<=w){l=q;continue}if(l)out.push(l);
+while(x.measureText(s).width>w){let i=s.length;while(i>1&&x.measureText(s.slice(0,i)).width>w)i--;out.push(s.slice(0,i));s=s.slice(i)}l=s}out.push(l);return out}
+function cell(X,y,w,h,t,bg,fg,font,al){x.fillStyle=bg;x.fillRect(X,y,w,h);x.strokeStyle='#b8c2d0';x.strokeRect(X,y,w,h);x.fillStyle=fg;x.font=font;x.textAlign=al;x.textBaseline='middle';
+const L=wrap(t,w-16);L.forEach((s,i)=>x.fillText(s,al==='center'?X+w/2:X+8,y+h/2+(i-(L.length-1)/2)*24))}
+const F='19px Arial',B='bold 19px Arial';
+function title(t,y){x.fillStyle=N;x.font='bold 22px Arial';x.textAlign='left';x.textBaseline='middle';x.fillText(t,4,y+22);return y+42}
+function table(y,head,data,ws){let X=0;head.forEach((h,i)=>{cell(X,y,ws[i],38,h,N,'#fff',B,'center');X+=ws[i]});y+=38;
+data.forEach(r=>{x.font=F;const h=Math.max(76,...r.map((t,i)=>wrap(t,ws[i]-16).length*24+20));let X=0;r.forEach((t,i)=>{cell(X,y,ws[i],h,t,'#fff','#000',F,'center');X+=ws[i]});y+=h});return y+24}
+$('buat').onclick=async()=>{
+const u=rows('u').filter(r=>r.some(Boolean)),k=rows('k').filter(r=>r.some(Boolean));
+const miss=[!$('tgl').value&&'tanggal',!$('lok').value.trim()&&'lokasi',!$('nama').value.trim()&&'nama pengawas',!u.length&&'unit',!k.length&&'pekerjaan',!photos[0]&&'foto sebelum',!photos[1]&&'foto hasil'].filter(Boolean);
+if(miss.length){$('msg').textContent='Lengkapi dulu: '+miss.join(', ')+'.';return}
+c=document.createElement('canvas');c.width=W;c.height=6000;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,6000);
+x.fillStyle=N;x.fillRect(0,0,W,90);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='bold 30px Arial';x.fillText('LAPORAN HARIAN PERBAIKAN JALAN TAMBANG (MINE ROAD MAINTENANCE)',W/2,32,1120);
+x.font='italic 19px Arial';x.fillText('PT Trimegah Bangun Persada - PRODUCTION DEPARTMENT',W/2,68);
+for(const[s,X]of[[LOGO1,24],[LOGO2,W-84]]){const i=await load(s),h=58,w=i.width*h/i.height;x.drawImage(i,X===24?24:W-24-w,16,w,h)}
+let y=title('SUMMARY MAINTENANCE ROAD',98);
+const tg=new Date($('tgl').value+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+[['Tanggal',tg,'Shift',$('shift').value],['Lokasi',$('lok').value,'Nama Pengawas / Foreman',$('nama').value]].forEach(r=>{let X=0;[150,550,280,420].forEach((w,i)=>{cell(X,y,w,36,r[i],i%2?'#fff':'#e8edf5','#000',i%2?F:B,'left');X+=w});y+=36});
+y=title('1. UNIT ALAT BERAT & MATERIAL YANG DIGUNAKAN',y+8);
+const num=a=>a.map((r,i)=>[i+1,...r.map(v=>v||'-')]);
+y=table(y,['No','Kode Unit / Alat','Jenis Unit','Jam Kerja (HM)','Operator / Driver','Keterangan Tugas'],num(u),[150,330,190,270,200,260]);
+y=title('2. DETAIL PEKERJAAN & CATATAN PERBAIKAN',y);
+y=table(y,['No','Jenis Pekerjaan','Target','Hasil / Progress','Masalah / Kendala','Keterangan'],num(k),[150,330,190,270,200,260]);
+y=title('3. DOKUMENTASI FOTO LAPANGAN',y);
+['FOTO 1: KONDISI SEBELUM PERBAIKAN','FOTO 2: HASIL PERBAIKAN'].forEach((t,n)=>{const X=n*700;cell(X,y,700,36,t,'#e8edf5','#000',B,'center');const p=photos[n],s=Math.min(692/p.width,460/p.height),w=p.width*s,h=p.height*s;x.strokeRect(X,y+36,700,468);x.drawImage(p,X+(700-w)/2,y+40+(460-h)/2,w,h)});
+y+=504;cell(0,y,W,54,'#InProductionWeTrust #SafetyFirst',N,'#fff','bold 24px Arial','center');y+=54;
+const o=document.createElement('canvas');o.width=W;o.height=y;o.getContext('2d').drawImage(c,0,0);c=o;
+$('hasil').src=c.toDataURL('image/jpeg',.92);$('out').hidden=false;$('msg').textContent='Gambar siap. Di HP, Anda juga bisa tekan lama pada gambar untuk menyimpannya.';$('out').scrollIntoView()};
+const blob=()=>new Promise(r=>c.toBlob(r,'image/jpeg',.92)),fn=()=>('Laporan_Road_'+$('lok').value+'_'+$('tgl').value).replace(/[^\w-]+/g,'_')+'.jpg';
+let dl=null;window.claude&&claude.use('downloads').then(v=>dl=v);
+$('simpan').onclick=async()=>{try{const b=await blob();if(dl)await dl.save({filename:fn(),data:b});else{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=fn();document.body.append(l);l.click();l.remove()}}catch(e){$('msg').textContent='Belum tersimpan. Tekan lama pada gambar, lalu pilih Simpan.'}};
+$('bagi').onclick=async()=>{try{const f=new File([await blob()],fn(),{type:'image/jpeg'});await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')$('msg').textContent='Berbagi langsung tidak didukung di sini. Simpan gambar, lalu kirim lewat grup.'}};
+</script>
+</body>
+</html>
